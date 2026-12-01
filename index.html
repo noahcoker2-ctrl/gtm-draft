@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GTM Draft</title>
+<meta name="description" content="You're Head of Go-to-Market. Build the machine on 1,000 credits, hit the board's number, and see how many quarters you last.">
+<meta property="og:title" content="GTM Draft: hit the number or you're out">
+<meta property="og:description" content="A one-minute game about building a go-to-market machine on a budget. How many quarters can you last?">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column, phone first. A fixed status bar (round + credits), three stacked pick cards, a lineup strip. */
+:root{
+  color-scheme:dark;
+  --bg:#0f2238; --panel:#16304d; --panel-2:#1c3a5c; --line:#2a4a6e;
+  --fg:#f4efe6; --muted:#9fb6cc; --gold:#f2c58a; --gold-deep:#c98a3a;
+  --good:#7fd1a8; --bad:#f08f7e;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,9vw,3.6rem);line-height:1.02}
+h1 em{font-style:italic;color:var(--gold)}
+h2{font-size:1.55rem;line-height:1.15}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{background:var(--gold);color:#0f2238;border:0;border-radius:12px;padding:14px 22px;font-weight:600;font-size:1.05rem}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.steps{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border-radius:14px;padding:14px 16px}
+.steps b{font-family:var(--mono);color:var(--gold);font-size:1.1rem;min-width:1.4em}
+/* status */
+.status{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.credits{text-align:right}
+.credits .n{font-family:var(--mono);font-size:1.7rem;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:8px;background:var(--panel);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .35s ease}
+.dots{display:flex;gap:6px}
+.dots span{width:22px;height:6px;border-radius:99px;background:var(--panel-2)}
+.dots span.on{background:var(--gold)}
+.dots span.now{background:var(--fg)}
+/* cards */
+.picks{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:720px){.picks{grid-template-columns:repeat(3,1fr)}}
+.card{min-width:0;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .12s ease,border-color .12s ease}
+.card:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+.card:disabled{opacity:.42;cursor:not-allowed}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .name{font-family:var(--display);font-size:1.22rem;line-height:1.15}
+.cost{font-family:var(--mono);font-weight:600;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost small{font-size:.7rem;color:var(--muted);font-weight:500;letter-spacing:.08em}
+.card .blurb{color:var(--muted);font-size:.93rem}
+.stats{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stats .track{height:6px;background:var(--bg);border-radius:99px;overflow:hidden}
+.stats .track i{display:block;height:100%;background:var(--fg);border-radius:99px}
+.stats .v{color:var(--fg);font-variant-numeric:tabular-nums}
+.cant{font-family:var(--mono);font-size:.72rem;color:var(--bad);letter-spacing:.06em;text-transform:uppercase}
+/* lineup */
+.lineup{display:flex;flex-direction:column;gap:6px}
+.slot{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:var(--panel);font-size:.92rem}
+.slot.empty{background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
+.slot .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);min-width:6.5em}
+.slot .nm{flex:1;min-width:0}
+.slot .c{font-family:var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+/* results */
+.score{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--panel);border-radius:20px;padding:20px}
+.rating{font-family:var(--display);font-size:5.2rem;line-height:.9;color:var(--gold);font-variant-numeric:tabular-nums}
+.verdict{font-family:var(--display);font-size:1.5rem;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--panel);border-radius:14px;padding:12px 14px;min-width:0}
+.kpi .v{font-family:var(--mono);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.kpi .l{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.frow{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:10px;align-items:center;font-size:.9rem}
+.frow .track{height:14px;background:var(--panel);border-radius:6px;overflow:hidden}
+.frow .track i{display:block;height:100%;background:var(--gold-deep);border-radius:6px}
+.frow .v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.chem{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.chem li{display:flex;gap:12px;background:var(--panel);border-radius:12px;padding:11px 14px;font-size:.93rem}
+.chem .pts{font-family:var(--mono);font-weight:600;min-width:2.6em}
+.chem .plus{color:var(--good)} .chem .minus{color:var(--bad)}
+.toast{font-family:var(--mono);font-size:.8rem;color:var(--good);min-height:1.2em}
+.sharebox{width:100%;background:var(--panel);color:var(--fg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:.8rem;resize:none}
+footer{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.catch{font-size:.86rem;color:var(--fg)}
+.catch b{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--bad);margin-right:6px}
+.risk{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#0f2238;background:var(--bad);border-radius:6px;padding:3px 7px;align-self:flex-start}
+.target{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--gold-deep);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.target b{font-family:var(--mono);color:var(--gold);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.outcome{border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.outcome.hit{background:#17402f;border:1.5px solid var(--good)} .outcome.miss{background:#4a211c;border:1.5px solid var(--bad)}
+.outcome .big{font-family:var(--display);font-size:2.3rem;line-height:1.05}
+.outcome .nums{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.event{background:var(--panel);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.event h2{font-size:1.5rem}
+.pickslot{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);font-size:.92rem}
+.pickslot[aria-pressed="true"]{border-color:var(--gold);background:var(--panel-2)}
+.pickslot:disabled{opacity:.75;cursor:default;border-color:var(--bad)}
+.pickslot .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);min-width:6.5em}
+.pickslot .nm{flex:1;min-width:0}
+.pickslot .tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{display:grid;grid-template-columns:3em 1fr 1fr auto;gap:10px;padding:9px 12px;border-radius:10px;background:var(--panel);font-family:var(--mono);font-size:.84rem;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+
+<div class="wrap" id="app"></div>
+
+<script>
+const START_BUDGET = 1000, REFILL = 400, FREEZE_REFILL = 150, TARGET_Q1 = 200000, GROWTH = 1.3;
+const SLOTS = [
+  {key:"target", label:"Target", ask:"Who are you going after?", why:"Everything downstream depends on this list."},
+  {key:"data", label:"Data", ask:"Where does your list come from?", why:"Bad contact data bounces, and bounces hurt everything you send later."},
+  {key:"enrich", label:"Enrichment", ask:"How much do you learn about each account?", why:"The more you know, the more precise your message can be. Depth costs credits."},
+  {key:"signal", label:"Signal", ask:"What tells you to reach out now?", why:"A signal is a reason for timing: something just changed at the company."},
+  {key:"channel", label:"Channel", ask:"How do you reach them?", why:"Volume or relevance. You rarely get both."},
+  {key:"scoring", label:"Scoring", ask:"How do you decide who gets attention first?", why:"Without ranking, your best leads wait in line behind your worst."},
+  {key:"routing", label:"Routing", ask:"Who follows up, and how fast?", why:"A hot lead cools in minutes. Speed is the last mile."}
+];
+// r = reach, p = precision, s = speed (1 to 99). Tool and source names are invented.
+// risk: a chance that something goes wrong at quarter end and cuts pipeline.
+const CARDS = {
+  target:[
+    {n:"Top 50 enterprise accounts", b:"A short list of giants.", k:"So few deals that two unlucky losses sink the quarter.", c:150, r:30, p:82, s:45, size:"small", accounts:50, deal:300000},
+    {n:"300 mid-market SaaS companies", b:"Big enough to pay, small enough to move.", k:"Everyone else is chasing them too.", c:160, r:60, p:72, s:60, size:"mid", accounts:300, deal:40000},
+    {n:"2,000 small businesses", b:"Small deals, lots of them.", k:"You need volume and speed, or the maths doesn't work.", c:130, r:85, p:52, s:65, size:"large", accounts:2000, deal:9000},
+    {n:"Everyone with a website", b:"Ten thousand companies. Surely some will buy.", k:"Almost none of them are a fit.", c:40, r:99, p:15, s:40, size:"huge", accounts:10000, deal:6000},
+    {n:"Lookalikes of your best customers", b:"400 accounts that resemble the ones who already love you.", k:"It eats a quarter of your budget before you've sent a thing.", c:260, r:62, p:92, s:60, size:"mid", accounts:400, deal:45000}
+  ],
+  data:[
+    {n:"A list someone bought in 2021", b:"Nearly free, and huge.", k:"Half these people have changed jobs.", c:20, r:80, p:20, s:50, q:"cheap", risk:{ch:.45, t:"Bounce rate spiked and your email domain got flagged.", m:.6}},
+    {n:"Scraped from a public directory", b:"Lots of rows for the price.", k:"Patchy quality.", c:70, r:75, p:40, s:55, q:"cheap", risk:{ch:.25, t:"A third of the scraped contacts had already moved on.", m:.8}},
+    {n:"Verified B2B database", b:"Checked emails, current job titles.", k:"Reliable, and priced like it.", c:190, r:70, p:76, s:60, q:"verified"},
+    {n:"Hand-researched by an analyst", b:"Nearly perfect contacts.", k:"Slow, and it only covers a fraction of the list.", c:230, r:35, p:95, s:30, q:"verified"},
+    {n:"Your own CRM, cleaned up", b:"People who already know you, duplicates removed.", k:"It's a small pond.", c:120, r:40, p:86, s:60, q:"verified"}
+  ],
+  enrich:[
+    {n:"Nothing. Name and email only", b:"Saves every credit for later rounds.", k:"Your message can't say anything specific.", c:0, r:50, p:22, s:70, depth:"none"},
+    {n:"Company size and industry", b:"Enough to filter out obvious misfits.", k:"Everyone has this. No edge.", c:90, r:50, p:56, s:65, depth:"light"},
+    {n:"Tech stack and headcount growth", b:"What tools they use and how fast they're hiring.", k:"Solid, but it adds a day to every list.", c:170, r:50, p:76, s:55, depth:"deep"},
+    {n:"Waterfall across five providers", b:"Ask one source, then the next, until you find the answer.", k:"The most complete data, at the highest price.", c:260, r:62, p:90, s:50, depth:"deep"},
+    {n:"AI research brief per account", b:"A one-page summary of each company. Nearly as good as the waterfall for less.", k:"Nobody checks what the AI wrote.", c:170, r:50, p:88, s:40, depth:"deep", risk:{ch:.3, t:"The AI invented facts about several accounts and reps opened with them.", m:.7}}
+  ],
+  signal:[
+    {n:"No signal. Send on Monday", b:"Free.", k:"You arrive whenever, about nothing in particular.", c:0, r:50, p:25, s:35, sig:false},
+    {n:"They visited your website", b:"Someone at the company looked at your pricing page.", k:"Could be an intern. Could be a competitor.", c:100, r:50, p:58, s:72, sig:true},
+    {n:"They just raised funding", b:"Fresh money and pressure to grow.", k:"Every vendor on earth emails them the same week.", c:140, r:50, p:70, s:66, sig:true},
+    {n:"Hiring for the role you sell to", b:"They're building the team your product serves.", k:"Only pays off if you move while the job ad is live.", c:190, r:50, p:86, s:70, sig:true},
+    {n:"New executive, first 90 days", b:"New leaders change tools. This is the window.", k:"The best signal there is, and the priciest.", c:220, r:50, p:89, s:76, sig:true}
+  ],
+  channel:[
+    {n:"Mass email blast", b:"One message, everybody, send. Unbeatable reach.", k:"It reads like spam because it is.", c:40, r:96, p:18, s:80, ch:"blast", cap:9000, risk:{ch:.35, t:"Spam complaints came in and inbox providers throttled you.", m:.65}},
+    {n:"Personalised email sequence", b:"A few emails, each written for the account.", k:"Only as good as what you know about them.", c:140, r:70, p:66, s:70, ch:"email", cap:1200},
+    {n:"Email, LinkedIn and a phone call", b:"Three ways in, coordinated.", k:"Takes real headcount to run.", c:230, r:80, p:76, s:76, ch:"multi", cap:700},
+    {n:"Cold calls only", b:"Fast answers.", k:"A rep can only make so many calls.", c:110, r:45, p:60, s:86, ch:"phone", cap:450},
+    {n:"Invite-only dinner", b:"Twelve seats. The right twelve people.", k:"Twelve seats.", c:200, r:15, p:92, s:30, ch:"event", cap:40}
+  ],
+  scoring:[
+    {n:"Gut feeling", b:"Free. The team just knows.", k:"They don't.", c:0, r:50, p:28, s:55, sc:"none"},
+    {n:"Simple points for size and title", b:"A basic checklist.", k:"Treats every director at every 200-person company the same.", c:80, r:50, p:60, s:65, sc:"rules"},
+    {n:"A vendor's black-box score", b:"Plug it in and it ranks your leads. Cheaper than building one.", k:"Nobody can tell you how it decides.", c:110, r:50, p:76, s:66, sc:"rules", risk:{ch:.3, t:"The vendor's score favoured companies that look nothing like your customers.", m:.75}},
+    {n:"Fit plus intent score", b:"Right company, and showing interest.", k:"Needs a signal to feed the intent half.", c:160, r:50, p:80, s:68, sc:"rules"},
+    {n:"AI scoring on enriched data", b:"A model ranks every lead.", k:"Only as good as the data you feed it.", c:230, r:50, p:90, s:70, sc:"ai"}
+  ],
+  routing:[
+    {n:"Shared inbox. Someone will see it", b:"Free.", k:"Eventually.", c:0, r:50, p:40, s:14, fast:false},
+    {n:"Next in line, next day", b:"Fair to the reps.", k:"The buyer has talked to two competitors by then.", c:70, r:50, p:50, s:50, fast:false},
+    {n:"Territory rules, within the hour", b:"The right rep for the region, same hour.", k:"Breaks whenever someone is on holiday.", c:150, r:50, p:66, s:80, fast:true},
+    {n:"Instant alert, five-minute reply", b:"The owner's phone buzzes the moment a lead lands.", k:"Reps start ignoring the buzz if the leads are bad.", c:210, r:50, p:66, s:95, fast:true},
+    {n:"Auto-book with the right rep", b:"The lead picks a meeting slot before a human is involved.", k:"The last of your budget, most likely.", c:250, r:50, p:72, s:98, fast:true}
+  ]
+};
+const EVENTS = [
+  {slot:"data", h:"Your data provider tripled its price.", t:"The contract is gone. You need a new source for your list."},
+  {slot:"routing", h:"Your fastest rep resigned.", t:"The follow-up process left with them. Routing has to be rebuilt."},
+  {slot:"channel", h:"A competitor copied your outreach word for word.", t:"Buyers have seen it twice now. You need a new way in."},
+  {slot:"signal", h:"Your signal source shut down its feed.", t:"No more timing data from them. Pick a new signal."},
+  {slot:"scoring", h:"Your scoring went stale.", t:"The market shifted and it's ranking the wrong accounts. Replace it."},
+  {slot:"target", h:"The board wants you to move upmarket. Or downmarket. They're not sure.", t:"Your target list is out. Choose a new one."},
+  {slot:"enrich", h:"Your enrichment contract wasn't renewed.", t:"Procurement missed the deadline. Pick again."},
+  {slot:null, h:"The CFO froze spending.", t:"You get " + FREEZE_REFILL + " new credits this quarter where you'd normally get " + REFILL + ". Nothing breaks, but choose carefully."}
+];
+
+const state = {screen:"intro"};
+const $ = (s)=>document.querySelector(s);
+const app = $("#app");
+const money = (n)=> n>=1e6 ? "$"+(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M" : "$"+Math.round(n/1000)+"k";
+const num = (n)=> Math.round(n).toLocaleString("en-US");
+const slotOf = (k)=>SLOTS.find(s=>s.key===k);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function poisson(l){ if(l<=0) return 0; if(l>40){ const u=Math.random(),v=Math.random(); return Math.max(0,Math.round(l+Math.sqrt(l)*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))); } const L=Math.exp(-l); let k=0,p=1; do{k++;p*=Math.random()}while(p>L); return k-1; }
+function newRun(){ Object.assign(state,{screen:"draft",quarter:1,target:TARGET_Q1,left:START_BUDGET,picks:{},queue:SLOTS.map(s=>s.key),qi:0,history:[],total:0,bestRating:0,event:null,spentThisQ:0}); deal(); }
+function deal(){
+  const key=state.queue[state.qi], cur=state.picks[key];
+  const pool = CARDS[key].filter(c=>c!==cur);
+  let opts = shuffle(pool).slice(0,3);
+  if(!opts.some(c=>c.c<=state.left)){ opts[2]=pool.slice().sort((a,b)=>a.c-b.c)[0]; }
+  state.options = opts;
+}
+function best(){ try{ return JSON.parse(localStorage.getItem("gtmdraft.best2")||"null") }catch(e){ return null } }
+function saveBest(q,total){ try{ const b=best(); if(!b||q>b.q||(q===b.q&&total>b.total)) localStorage.setItem("gtmdraft.best2",JSON.stringify({q,total})) }catch(e){} }
+
+function chemistry(p){
+  const out=[]; const add=(pts,t)=>out.push({pts,t});
+  const T=p.target,D=p.data,E=p.enrich,S=p.signal,C=p.channel,K=p.scoring,R=p.routing;
+  if(T.size==="small" && E.depth==="deep") add(6,"Short list, deep research. With 50 accounts you can afford to know each one.");
+  if((T.size==="huge"||T.size==="large") && K.sc==="none") add(-10,"Big list, no ranking. Your best leads are waiting behind your worst.");
+  if(T.size==="huge" && E.depth==="deep") add(-8,"Deep research on ten thousand companies burns credits on accounts that will never buy.");
+  if(S.sig && R.fast) add(6,"A timing signal with fast follow-up. You show up while it still matters.");
+  if(S.sig && !R.fast) add(-6,"You paid for a timing signal, then let it go cold in a queue.");
+  if(!S.sig && K.n.startsWith("Fit plus intent")) add(-6,"An intent score with no signal feeding it. Half the score is empty.");
+  if(D.q==="verified" && (C.ch==="email"||C.ch==="multi")) add(5,"Clean contact data keeps your emails out of spam.");
+  if(D.q==="cheap" && C.ch==="blast") add(-9,"Old data plus a mass blast. Bounces pile up and your domain gets flagged.");
+  if(K.sc==="ai" && E.depth==="deep") add(5,"The scoring model has rich data to work with.");
+  if(K.sc==="ai" && E.depth==="none") add(-7,"AI scoring with nothing to score on. Expensive guessing.");
+  if(C.ch==="email" && E.depth==="none") add(-5,"Personalised emails with nothing personal to say.");
+  if(C.ch==="event" && T.size==="small") add(6,"A dinner for a short list of big accounts. The format fits the target.");
+  if(C.ch==="event" && (T.size==="large"||T.size==="huge")) add(-7,"A twelve-seat dinner for thousands of small accounts doesn't scale.");
+  if(C.ch==="blast" && T.size==="small") add(-6,"A mass blast to 50 executives. They will remember, and not fondly.");
+  if(C.ch==="phone" && T.size==="large" && R.fast) add(4,"Fast calls into a big list of small businesses. Volume and speed, as the maths requires.");
+  if(R.n.startsWith("Instant alert") && K.sc==="none") add(-5,"Instant alerts on unranked leads. The reps have started ignoring their phones.");
+  if(T.n.startsWith("Lookalikes") && D.n.startsWith("Your own")) add(4,"Lookalikes built from your own clean CRM. The model had good examples.");
+  return out;
+}
+function simulate(picks,left,roll){
+  const p=picks;
+  const avg=(arr,k)=>arr.reduce((t,c)=>t+c[k],0)/arr.length;
+  const reach=avg([p.target,p.data,p.channel],"r");
+  const precision=avg([p.target,p.data,p.enrich,p.signal,p.channel,p.scoring],"p");
+  const speed=avg([p.signal,p.channel,p.routing],"s");
+  const chem=chemistry(p); const chemPts=chem.reduce((t,c)=>t+c.pts,0);
+  const rating=Math.max(1,Math.min(99,Math.round(.25*reach+.45*precision+.30*speed+chemPts)));
+  const accounts=p.target.accounts;
+  const reached=Math.min(accounts*(.25+.65*reach/100), p.channel.cap); // a channel can only work so many accounts in a quarter
+  const fit=reached*Math.pow(precision/100,2)*.6;
+  const meetings=fit*(.05+.35*speed/100)*(.6+.6*precision/100);
+  const expOpps=meetings*.45*Math.max(.3,1+chemPts/100);
+  const incidents=[]; let mult=1;
+  if(roll){ for(const s of SLOTS){ const c=p[s.key]; if(c.risk && Math.random()<c.risk.ch){ incidents.push({slot:s.label,t:c.risk.t,m:c.risk.m}); mult*=c.risk.m; } } }
+  const opps = roll ? poisson(expOpps*mult) : expOpps;
+  const pipeline=Math.round(opps*p.target.deal/1000)*1000;
+  return {reach,precision,speed,chem,chemPts,rating,accounts,reached,fit,meetings,opps,expOpps,pipeline,incidents,left};
+}
+
+function render(){ ({intro:rIntro,draft:rDraft,result:rResult,event:rEvent,over:rOver})[state.screen](); window.scrollTo(0,0); }
+function rIntro(){
+  const b=best();
+  app.innerHTML=`
+  <p class="eyebrow">A go-to-market game</p>
+  <h1>GTM Draft.<br><em>Hit the number or you're out.</em></h1>
+  <p class="muted" style="font-size:1.08rem">You've just been made Head of Go-to-Market. The board wants <b style="color:var(--fg)">${money(TARGET_Q1)}</b> in new pipeline this quarter, and more every quarter after. Miss once and they replace you. How long can you last?</p>
+  <ol class="steps">
+    <li><b>1</b><span><b style="font-family:var(--body);color:var(--fg);font-size:1rem">Build the machine in seven picks.</b> Who you target, where the data comes from, how you reach people, who follows up. Each round you get three options and choose one. That's the draft.</span></li>
+    <li><b>2</b><span><b style="font-family:var(--body);color:var(--fg);font-size:1rem">You have 1,000 credits. It isn't enough.</b> Every option has a catch. Cheap ones can blow up in your face. Some picks only pay off together.</span></li>
+    <li><b>3</b><span><b style="font-family:var(--body);color:var(--fg);font-size:1rem">Survive the quarter, then the next.</b> The target rises, something breaks, and you get a few credits to fix it. Unspent credits carry over.</span></li>
+  </ol>
+  <div class="row"><button class="btn" id="start">Take the job</button></div>
+  ${b?`<p class="muted" style="font-family:var(--mono);font-size:.8rem">Your best on this device: ${b.q} quarter${b.q===1?"":"s"} survived, ${money(b.total)} pipeline</p>`:""}
+  <footer><span>A quarter takes about a minute</span><span>Built by Noah Coker</span></footer>`;
+  $("#start").onclick=()=>{ newRun(); render(); };
+}
+function statRows(c){
+  return [["Reach",c.r],["Precision",c.p],["Speed",c.s]].map(([l,v])=>`<span>${l}</span><span class="track"><i style="width:${v}%"></i></span><span class="v">${v}</span>`).join("");
+}
+function lineupHTML(activeKey){
+  return SLOTS.map((s)=>{ const c=state.picks[s.key];
+    return c&&s.key!==activeKey?`<div class="slot"><span class="k">${s.label}</span><span class="nm">${c.n}</span><span class="c">${c.c}</span></div>`
+            :`<div class="slot empty"><span class="k">${s.label}</span><span class="nm">${s.key===activeKey?"Choosing now":"Not picked yet"}</span></div>`; }).join("");
+}
+function targetBar(){ return `<div class="target"><span>Quarter ${state.quarter} target</span><b>${money(state.target)}</b></div>`; }
+function rDraft(){
+  const key=state.queue[state.qi], s=slotOf(key), cur=state.picks[key], canKeep=cur && !(state.event&&state.event.slot===key);
+  app.innerHTML=`
+  <div class="status">
+    <div><p class="eyebrow">Q${state.quarter} · Pick ${state.qi+1} of ${state.queue.length} · ${s.label}</p>
+      <div class="dots" aria-hidden="true" style="margin-top:8px">${state.queue.map((_,i)=>`<span class="${i<state.qi?"on":i===state.qi?"now":""}"></span>`).join("")}</div></div>
+    <div class="credits"><div class="n">${state.left}</div><div class="eyebrow" style="color:var(--muted)">credits left</div></div>
+  </div>
+  ${targetBar()}
+  <div><h2>${s.ask}</h2><p class="muted" style="margin-top:6px">${s.why}</p></div>
+  <div class="picks">${state.options.map((c,i)=>{ const no=c.c>state.left;
+    return `<button class="card" data-i="${i}" ${no?"disabled":""}>
+      <span class="top"><span class="name">${c.n}</span><span class="cost">${c.c===0?"Free":c.c+` <small>CR</small>`}</span></span>
+      <span class="blurb">${c.b}</span>
+      <span class="catch"><b>Catch</b>${c.k}</span>
+      ${c.risk?`<span class="risk">Risky: ${Math.round(c.risk.ch*100)}% chance it backfires</span>`:""}
+      <span class="stats">${statRows(c)}</span>
+      ${no?`<span class="cant">Not enough credits</span>`:""}
+    </button>`; }).join("")}</div>
+  ${canKeep?`<div class="row"><button class="btn ghost" id="keep">Keep "${cur.n}" and spend nothing</button></div>`:""}
+  <div><p class="eyebrow" style="margin-bottom:8px">Your machine</p><div class="lineup">${lineupHTML(canKeep?null:key)}</div></div>`;
+  const advance=()=>{ state.qi++; if(state.qi>=state.queue.length){ runQuarter(); } else deal(); render(); };
+  app.querySelectorAll(".card").forEach(b=>b.onclick=()=>{
+    const c=state.options[+b.dataset.i]; if(c.c>state.left) return;
+    state.picks[key]=c; state.left-=c.c; advance();
+  });
+  if(canKeep) $("#keep").onclick=advance;
+}
+function runQuarter(){
+  const r=simulate(state.picks,state.left,true);
+  r.hit = r.pipeline>=state.target; r.target=state.target; r.quarter=state.quarter;
+  state.result=r; state.history.push({q:state.quarter,pipeline:r.pipeline,target:state.target,hit:r.hit});
+  state.total+=r.pipeline; state.bestRating=Math.max(state.bestRating,r.rating);
+  state.screen="result";
+  if(!r.hit) saveBest(state.quarter-1,state.total);
+}
+function rResult(){
+  const r=state.result, max=r.accounts;
+  const frow=(l,v)=>`<div class="frow"><span>${l}</span><span class="track"><i style="width:${Math.max(1.5,Math.min(100,v/max*100))}%"></i></span><span class="v">${num(v)}</span></div>`;
+  app.innerHTML=`
+  <p class="eyebrow">Quarter ${r.quarter} results</p>
+  <div class="outcome ${r.hit?"hit":"miss"}">
+    <div class="big">${r.hit?"You hit the number.":"You missed the number."}</div>
+    <div class="nums">${money(r.pipeline)} pipeline · target ${money(r.target)}</div>
+    <p class="muted" style="color:var(--fg);opacity:.85">${r.hit?(r.pipeline>=r.target*1.5?"The board is delighted. They've raised next quarter's target.":"Just enough. The board has raised next quarter's target."):"The board has made a change in leadership."}</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${r.rating}</div><div class="l">Machine rating</div></div>
+    <div class="kpi"><div class="v">${num(r.opps)}</div><div class="l">Deals opened</div></div>
+    <div class="kpi"><div class="v">${state.left}</div><div class="l">Credits left</div></div>
+  </div>
+  ${r.incidents.length?`<div><p class="eyebrow" style="margin-bottom:10px;color:var(--bad)">What went wrong</p><ul class="chem">${r.incidents.map(i=>`<li><span class="pts minus">-${Math.round((1-i.m)*100)}%</span><span><b>${i.slot}.</b> ${i.t}</span></li>`).join("")}</ul></div>`:""}
+  <div><p class="eyebrow" style="margin-bottom:10px">How the quarter went</p>
+    <div class="funnel">${frow("Accounts targeted",r.accounts)}${frow("Actually reached",r.reached)}${frow("Real fit",r.fit)}${frow("Meetings booked",r.meetings)}${frow("Deals opened",r.opps)}</div></div>
+  <div><p class="eyebrow" style="margin-bottom:10px">What worked together, and what didn't</p>
+    <ul class="chem">${r.chem.length?r.chem.map(c=>`<li><span class="pts ${c.pts>0?"plus":"minus"}">${c.pts>0?"+":""}${c.pts}</span><span>${c.t}</span></li>`).join(""):`<li><span class="pts">0</span><span>No strong combinations, good or bad. Try pairing a timing signal with fast follow-up.</span></li>`}</ul></div>
+  <div><p class="eyebrow" style="margin-bottom:8px">Your machine</p><div class="lineup">${lineupHTML(null)}</div></div>
+  <div class="row"><button class="btn" id="next">${r.hit?`On to quarter ${r.quarter+1}`:"See how you did"}</button></div>`;
+  $("#next").onclick=()=>{
+    if(!r.hit){ state.screen="over"; render(); return; }
+    saveBest(state.quarter,state.total);
+    state.quarter++; state.target=Math.round(state.target*GROWTH/10000)*10000;
+    const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)]; state.event=ev;
+    state.left += ev.slot?REFILL:FREEZE_REFILL; state.rebuild=new Set();
+    state.screen="event"; render();
+  };
+}
+function rEvent(){
+  const ev=state.event;
+  const draw=()=>{
+    app.innerHTML=`
+    <p class="eyebrow">Quarter ${state.quarter} begins</p>
+    <div class="event"><h2>${ev.h}</h2><p class="muted">${ev.t}</p></div>
+    ${targetBar()}
+    <div class="status"><div><p class="eyebrow" style="color:var(--muted)">Budget this quarter</p></div><div class="credits"><div class="n">${state.left}</div><div class="eyebrow" style="color:var(--muted)">credits</div></div></div>
+    <div><h2>Rebuild up to two more parts?</h2><p class="muted" style="margin-top:6px">Reopening a part shows you three new options. You can still keep what you have. Or change nothing and save your credits for a worse day.</p></div>
+    <div class="lineup">${SLOTS.map(s=>{ const forced=ev.slot===s.key, on=state.rebuild.has(s.key);
+      return `<button class="pickslot" data-k="${s.key}" aria-pressed="${forced||on}" ${forced?"disabled":""}><span class="k">${s.label}</span><span class="nm">${forced?"Broken. Must be replaced":state.picks[s.key].n}</span><span class="tag">${forced?"Forced":on?"Rebuild":""}</span></button>`; }).join("")}</div>
+    <div class="row"><button class="btn" id="go">${(ev.slot?1:0)+state.rebuild.size===0?"Change nothing, run the quarter":"Start the quarter"}</button></div>`;
+    app.querySelectorAll(".pickslot:not(:disabled)").forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
+      if(state.rebuild.has(k)) state.rebuild.delete(k); else if(state.rebuild.size<2) state.rebuild.add(k); draw(); });
+    $("#go").onclick=()=>{
+      state.queue=SLOTS.map(s=>s.key).filter(k=>k===ev.slot||state.rebuild.has(k)); state.qi=0;
+      if(state.queue.length===0){ runQuarter(); } else { state.screen="draft"; deal(); }
+      render();
+    };
+  };
+  draw();
+}
+function rOver(){
+  const survived=state.quarter-1;
+  const share = survived===0
+    ? `GTM Draft: fired in my first quarter as Head of GTM. ${money(state.result.pipeline)} against a ${money(state.result.target)} target. Can you do better?`
+    : `GTM Draft: I lasted ${survived} quarter${survived===1?"":"s"} as Head of GTM and built ${money(state.total)} in pipeline. Best machine: ${state.bestRating}. Can you outlast me?`;
+  const title = survived===0?"Shortest tenure on record":survived<=2?"A respectable run":survived<=4?"The board will miss you":"A legend. They'll name a dashboard after you";
+  app.innerHTML=`
+  <p class="eyebrow">Your tenure</p>
+  <div class="score"><div class="rating">${survived}</div><div><div class="verdict">${title}</div><p class="muted" style="margin-top:6px">quarter${survived===1?"":"s"} survived · ${money(state.total)} total pipeline · best machine ${state.bestRating}</p></div></div>
+  <div><p class="eyebrow" style="margin-bottom:8px">Quarter by quarter</p>
+    <div class="hist">${state.history.map(h=>`<div><span>Q${h.q}</span><span>${money(h.pipeline)}</span><span class="muted">target ${money(h.target)}</span><span style="color:${h.hit?"var(--good)":"var(--bad)"}">${h.hit?"Hit":"Miss"}</span></div>`).join("")}</div></div>
+  <div><p class="eyebrow" style="margin-bottom:8px">Your final machine</p><div class="lineup">${lineupHTML(null)}</div></div>
+  <div class="row"><button class="btn" id="copy">Copy my result</button><button class="btn ghost" id="again">Try again</button></div>
+  <p class="toast" id="toast" role="status"></p>
+  <textarea class="sharebox" id="sharebox" rows="3" readonly hidden></textarea>
+  <footer><span>GTM Draft</span><span>Built by Noah Coker</span></footer>`;
+  $("#again").onclick=()=>{ newRun(); render(); };
+  $("#copy").onclick=()=>{
+    const done=()=>{$("#toast").textContent="Copied. Paste it in the comments.";};
+    const fallback=()=>{ const t=$("#sharebox"); t.hidden=false; t.value=share; t.focus(); t.select(); $("#toast").textContent="Select and copy the text below."; };
+    try{ navigator.clipboard.writeText(share).then(done).catch(fallback); }catch(e){ fallback(); }
+  };
+}
+window.__gtm={state,simulate,CARDS,SLOTS,EVENTS,chemistry};
+render();
+</script>
+
+</body>
+</html>
